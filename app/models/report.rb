@@ -1,4 +1,6 @@
 class Report < ApplicationRecord
+  include Shareable
+
   belongs_to :project
   belongs_to :user
 

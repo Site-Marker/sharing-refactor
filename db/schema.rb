@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_10_25_221451) do
+ActiveRecord::Schema[7.1].define(version: 2025_03_17_144951) do
   create_table "documents", force: :cascade do |t|
     t.string "name"
     t.integer "project_id", null: false
@@ -40,6 +40,18 @@ ActiveRecord::Schema[7.1].define(version: 2024_10_25_221451) do
     t.index ["user_id"], name: "index_reports_on_user_id"
   end
 
+  create_table "shares", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "shareable_type", null: false
+    t.integer "shareable_id", null: false
+    t.integer "role"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["shareable_type", "shareable_id"], name: "index_shares_on_shareable"
+    t.index ["user_id", "shareable_id", "shareable_type"], name: "index_shares_on_user_id_and_shareable_id_and_shareable_type", unique: true
+    t.index ["user_id"], name: "index_shares_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "email", default: "", null: false
     t.string "encrypted_password", default: "", null: false
@@ -59,4 +71,5 @@ ActiveRecord::Schema[7.1].define(version: 2024_10_25_221451) do
   add_foreign_key "projects", "users"
   add_foreign_key "reports", "projects"
   add_foreign_key "reports", "users"
+  add_foreign_key "shares", "users"
 end
