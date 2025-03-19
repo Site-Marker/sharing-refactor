@@ -76,7 +76,8 @@ class ReportsController < ApiController
   # Use callbacks to share common setup or constraints between actions.
   def set_report
     share = Share.where(user: current_user, shareable_type: 'Report', shareable_id: params[:id]).first
-    @report = current_user.created_reports.find_by(id: params[:id]) || share&.shareable
+    @report = Report.where(id: params[:id]).shared_users_included.with_comments_included.first ||
+              share&.shareable&.shared_users_included&.with_comments_included
   end
 
   # Only allow a list of trusted parameters through.

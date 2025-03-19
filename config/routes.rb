@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   end
 
   resources :shares, only: %i[create show]
+  resources :comments, only: %i[create show]
   resources :users, only: [:index]
 
   devise_for :users

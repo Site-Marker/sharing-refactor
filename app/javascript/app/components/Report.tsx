@@ -19,6 +19,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Label } from '@/ui/label'
 import { Input } from '@/ui/input'
 import useUpdateReport from '@/api/useUpdateReport'
+import useCreateComment from '@/api/useCreateComment'
+import Commment from './Comment'
 
 export default function Component() {
 
@@ -111,6 +113,7 @@ export default function Component() {
                             </Button>
                         </CardContent>
                     </Card>
+                    <Commment commentable={report} commentableType="Report" /> 
                 </>}
             </Page>
             <ShareDialog
