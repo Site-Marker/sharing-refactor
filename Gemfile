@@ -78,3 +78,5 @@ end
 gem "devise", "~> 4.9"
 
 gem "action_policy", "~> 0.7.4"
+
+gem "paper_trail", "~> 16.0"
