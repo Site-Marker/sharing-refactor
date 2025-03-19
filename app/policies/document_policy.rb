@@ -1,0 +1,2 @@
+class DocumentPolicy < ShareablePolicy
+end

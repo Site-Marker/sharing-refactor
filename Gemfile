@@ -76,3 +76,5 @@ group :test do
 end
 
 gem "devise", "~> 4.9"
+
+gem "action_policy", "~> 0.7.4"
