@@ -1,4 +1,5 @@
 class SharesController < ApiController
+  protect_from_forgery with: :null_session
   before_action :authenticate_user!
 
   # GET /shares/:id or /shares/:id.json

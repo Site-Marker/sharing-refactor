@@ -1,7 +1,7 @@
 class SharePolicy < ApplicationPolicy
   # See https://actionpolicy.evilmartians.io/#/writing_policies
 
-  def index?
+  def show?
     only_admin_or_owner
   end
 

@@ -3,7 +3,9 @@ class CommentsController < ApiController
   before_action :authenticate_user!
 
   # GET /cmoments/:id or /comments/:id.json
-  def show; end
+  def show
+    @comment = Comment.find(params[:id])
+  end
 
   # POST /comments or /comments.json
   def create

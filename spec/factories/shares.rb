@@ -1,6 +1,6 @@
 FactoryBot.define do
   factory :share do
-    user { nil }
+    user
     shareable { nil }
     role { 1 }
   end

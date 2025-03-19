@@ -12,6 +12,7 @@ class ProjectsController < ApiController
   # GET /projects/1 or /projects/1.json
   def show
     @project = Project.where(id: params[:id]).shared_users_included.first
+    authorize! @project
   end
 
   # GET /projects/new
@@ -41,6 +42,7 @@ class ProjectsController < ApiController
 
   # PATCH/PUT /projects/1 or /projects/1.json
   def update
+    authorize! @project
     respond_to do |format|
       if @project.update(project_params)
         format.html { redirect_to @project, notice: 'Project was successfully updated.' }
@@ -54,6 +56,7 @@ class ProjectsController < ApiController
 
   # DELETE /projects/1 or /projects/1.json
   def destroy
+    authorize! @project
     @project.destroy!
 
     respond_to do |format|
@@ -68,6 +71,8 @@ class ProjectsController < ApiController
   def set_project
     share = Share.where(user: current_user, shareable_type: 'Project', shareable_id: params[:id]).first
     @project = current_user.created_projects.find_by(id: params[:id]) || share&.shareable
+
+    raise ActiveRecord::RecordNotFound unless @project
   end
 
   # Only allow a list of trusted parameters through.
