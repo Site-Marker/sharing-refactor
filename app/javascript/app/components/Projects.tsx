@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from "@/ui/button"
 import { Input } from "@/ui/input"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/ui/card"
@@ -7,7 +7,7 @@ import { Label } from "@/ui/label"
 import { Textarea } from "@/ui/textarea"
 import { Plus, Share2, Loader2 } from "lucide-react"
 import { Link } from 'react-router-dom'
-import { Project } from '@/models'
+import { Project, User } from '@/models'
 import useFetchProjects from '@/api/useFetchProjects'
 import useCreateProject from '@/api/useCreateProject'
 import useFetchUsers from '@/api/useFetchUsers'
@@ -15,6 +15,7 @@ import ShareDialog from './shared/ShareDialog'
 import Header from './shared/Header'
 import Layout from './shared/Layout'
 import Page from './shared/Page'
+import useCreateShare from '@/api/useCreateShare'
 
 export default function Component() {
 
@@ -27,6 +28,22 @@ export default function Component() {
     const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
     const [selectedProject, setSelectedProject] = useState<Project | null>(null);
     const { data: users } = useFetchUsers();
+    const { mutate: createNewShare} = useCreateShare();
+    const [sharingUsers, setSharingUsers] = useState<User[]>([]);
+
+    useEffect(() => {
+      const project = projects?.find((project: Project) => project.id === selectedProject?.id)
+      if (project) {
+        setSelectedProject(project); 
+      }
+    }, [projects, selectedProject]);
+
+    useEffect(() => {
+      setSharingUsers(users?.map((user: User) => ({
+        ...user,
+        permission: selectedProject?.shared_with?.find((sharedUser: User) => sharedUser.id === user.id)?.permission,
+      })));
+    }, [selectedProject, users]);
 
     const handleCreateProject = () => {
         if (newProjectName.trim()) {
@@ -114,12 +131,19 @@ export default function Component() {
                 {isPending && <ListLoader />}
             </Page>
             <ShareDialog
-                users={users}
+                users={sharingUsers}
                 title={`Share Project: ${selectedProject?.name}`}
                 isOpen={isShareDialogOpen}
                 onClose={() => setIsShareDialogOpen(false)}
-                handleUpdateUserPermission={function (): void {
-                    alert('Function not implemented.')
+                handleUpdateUserPermission={(userId, permission) => {
+                  if (!selectedProject?.id) return;
+
+                  createNewShare({
+                    shareable_type: 'Project', 
+                    shareable_id: selectedProject.id,
+                    user_id: userId,
+                    role: permission
+                  })
                 }} handleAddUser={function (): void {
                     alert('Function not implemented.')
                 }} />

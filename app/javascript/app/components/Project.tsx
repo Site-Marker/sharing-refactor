@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Button } from "@/ui/button"
 import { Input } from "@/ui/input"
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/ui/card"
@@ -19,6 +19,19 @@ import ShareDialog from './shared/ShareDialog'
 import Header from './shared/Header'
 import Layout from './shared/Layout'
 import Page from './shared/Page'
+import useCreateShare from '@/api/useCreateShare'
+
+const getShareableType = (item: Report | Document | Project, project: Project) => {
+  if (item === project) {
+    return 'Project';
+  }
+
+  if ('title' in item) {
+    return 'Report';
+  }
+
+  return 'Document';
+}
 
 export default function Component() {
 
@@ -26,9 +39,18 @@ export default function Component() {
 
     const { isPending, data: project } = useFetchProject(id);
     const { isPending: usersPending, data: users } = useFetchUsers();
+    const { mutate: createNewShare } = useCreateShare();
 
     const [isShareDialogOpen, setIsShareDialogOpen] = useState(false);
     const [sharingItem, setSharingItem] = useState<Report | Document | typeof project | null>(null);
+    const [sharingUsers, setSharingUsers] = useState<User[]>([]);
+
+    useEffect(() => {
+      setSharingUsers(users?.map((user: User) => ({
+        ...user,
+        permission: sharingItem?.shared_with?.find((sharedUser: User) => sharedUser.id === user.id)?.permission,
+      })));
+    }, [sharingItem, users]);
 
     const handleShare = (item: Report | Document | typeof project) => {
         setSharingItem(item);
@@ -81,12 +103,36 @@ export default function Component() {
                 </>}
             </Page>
             <ShareDialog
-                users={users}
+                users={sharingUsers}
                 title={sharingItem ? sharingItem === project ? `Share Project: ${project.name}` : 'title' in sharingItem ? `Share Report: ${sharingItem.title}` : `Share Document: ${sharingItem.name}` : 'Share'}
                 isOpen={isShareDialogOpen}
                 onClose={() => setIsShareDialogOpen(false)}
-                handleUpdateUserPermission={function (): void {
-                    alert('Function not implemented.')
+                handleUpdateUserPermission={(userId, permision)=> {
+                  createNewShare({
+                    shareable_type: getShareableType(sharingItem, project),
+                    shareable_id: sharingItem.id,
+                    user_id: userId,
+                    role: permision
+                  }, {
+                    onSuccess: () => {
+                      setSharingItem({
+                        ...sharingItem,
+                        shared_with: sharingItem?.shared_with?.some((user) => user.id === userId) ? sharingItem?.shared_with?.map((user: User) => {
+                          if (user.id === userId) {
+                            return {
+                              ...user,
+                              permission: permision,
+                            }
+                          }
+
+                          return user;
+                        }) : sharingItem?.shared_with?.concat({
+                          id: userId,
+                          permission: permision,
+                    })
+                      })
+                    }
+                  })
                 }}
                 handleAddUser={function (): void {
                     alert('Function not implemented.')

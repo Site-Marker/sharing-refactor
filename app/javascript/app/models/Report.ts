@@ -4,5 +4,5 @@ export type Report = {
     id?: number;
     title: string;
     created_at?: string;
-    sharedWith?: User[];
+    shared_with?: User[];
 }
